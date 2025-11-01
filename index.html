@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manhole Reporting System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #667eea;
+            --primary-dark: #5a67d8;
+            --secondary-color: #764ba2;
+            --success-color: #10b981;
+            --success-dark: #059669;
+            --danger-color: #ef4444;
+            --danger-dark: #dc2626;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f5f5f5;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 24px 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 999;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .logo h1 {
+            font-size: 32px;
+            font-weight: 800;
+        }
+
+        .logo p {
+            font-size: 14px;
+            opacity: 0.95;
+            margin-top: 2px;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: 2px solid rgba(255,255,255,0.4);
+        }
+
+        .btn-primary:hover {
+            background: rgba(255,255,255,0.3);
+            transform: translateY(-2px);
+        }
+
+        .btn-success {
+            background: var(--success-color);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: var(--success-dark);
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: #6b7280;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #4b5563;
+        }
+
+        .btn-danger {
+            background: var(--danger-color);
+            color: white;
+            padding: 10px 20px;
+            font-size: 14px;
+        }
+
+        .btn-danger:hover {
+            background: var(--danger-dark);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 24px;
+            margin: 40px 0;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            border: 1px solid #e5e7eb;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            color: #6b7280;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        .stat-value {
+            font-size: 42px;
+            font-weight: 800;
+        }
+
+        .report-form {
+            background: white;
+            padding: 36px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            margin: 40px 0;
+            border: 1px solid #e5e7eb;
+        }
+
+        .form-group {
+            margin-bottom: 24px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 10px;
+        }
+
+        .form-input, .form-select, .form-textarea {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 15px;
+            font-family: inherit;
+            transition: all 0.3s;
+            background: #f9fafb;
+        }
+
+        .form-input:focus, .form-select:focus, .form-textarea:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            background: white;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+        }
+
+        .form-textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+        }
+
+        .file-upload {
+            border: 3px dashed #d1d5db;
+            border-radius: 12px;
+            padding: 40px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: #f9fafb;
+        }
+
+        .file-upload:hover {
+            border-color: var(--primary-color);
+            background: rgba(102, 126, 234, 0.05);
+        }
+
+        .reports-container {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            margin: 40px 0;
+            border: 1px solid #e5e7eb;
+        }
+
+        .reports-header {
+            padding: 28px 32px;
+            border-bottom: 2px solid #e5e7eb;
+        }
+
+        .reports-header h2 {
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .report-item {
+            padding: 28px 32px;
+            border-bottom: 1px solid #e5e7eb;
+            transition: all 0.3s;
+        }
+
+        .report-item:hover {
+            background: #f9fafb;
+        }
+
+        .report-item:last-child {
+            border-bottom: none;
+        }
+
+        .report-title {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+
+        .badges {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+        }
+
+        .badge {
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .badge-high {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .badge-medium {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .badge-low {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .badge-pending {
+            background: #fed7aa;
+            color: #9a3412;
+        }
+
+        .badge-progress {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .badge-resolved {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .report-description {
+            color: #6b7280;
+            line-height: 1.7;
+            margin-bottom: 16px;
+        }
+
+        .report-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            font-size: 14px;
+            color: #9ca3af;
+        }
+
+        .admin-controls {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid #e5e7eb;
+        }
+
+        .admin-controls select {
+            padding: 10px 16px;
+            border: 2px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.6);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 40px;
+            border-radius: 12px;
+            max-width: 500px;
+            width: 90%;
+            box-shadow: 0 20px 25px rgba(0,0,0,0.15);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 28px;
+        }
+
+        .modal-header h2 {
+            font-size: 28px;
+            font-weight: 700;
+        }
+
+        .close-btn {
+            background: #f9fafb;
+            border: none;
+            font-size: 28px;
+            cursor: pointer;
+            color: #6b7280;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .close-btn:hover {
+            background: var(--danger-color);
+            color: white;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        footer {
+            background: linear-gradient(135deg, #1f2937 0%, #111827 100%);
+            color: white;
+            text-align: center;
+            padding: 40px 24px;
+            margin-top: 60px;
+        }
+
+        .footer-text {
+            color: #9ca3af;
+            font-size: 14px;
+        }
+
+        @media (max-width: 768px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            .admin-controls {
+                flex-direction: column;
+            }
+            .admin-controls select,
+            .admin-controls button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <div>
+                        <h1>🗺️ Manhole Reporter</h1>
+                        <p>Report and Track Manhole Issues</p>
+                    </div>
+                </div>
+                <div>
+                    <button id="authBtn" class="btn btn-primary">👤 Admin Login</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <div id="statsSection" class="hidden">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-label">Total Reports</div>
+                    <div class="stat-value" id="totalReports">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Pending</div>
+                    <div class="stat-value" style="color: #ea580c;" id="pendingReports">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">In Progress</div>
+                    <div class="stat-value" style="color: #2563eb;" id="progressReports">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Resolved</div>
+                    <div class="stat-value" style="color: #059669;" id="resolvedReports">0</div>
+                </div>
+            </div>
+        </div>
+
+        <div id="reportBtnSection" style="margin: 40px 0;">
+            <button id="reportBtn" class="btn btn-success">⚠️ Report a Manhole Issue</button>
+        </div>
+
+        <div id="reportForm" class="report-form hidden">
+            <h2 style="margin-bottom: 24px; font-size: 24px;">Submit New Report</h2>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">Location *</label>
+                    <input type="text" id="location" class="form-input" placeholder="e.g., Main St & 5th Ave">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Severity *</label>
+                    <select id="severity" class="form-select">
+                        <option value="low">Low</option>
+                        <option value="medium" selected>Medium</option>
+                        <option value="high">High</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">Latitude</label>
+                    <input type="text" id="latitude" class="form-input" placeholder="19.0760">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Longitude</label>
+                    <input type="text" id="longitude" class="form-input" placeholder="72.8777">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Description *</label>
+                <textarea id="description" class="form-textarea" rows="4" placeholder="Describe the issue..."></textarea>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Upload Image</label>
+                <div class="file-upload" id="fileUploadArea">
+                    <div style="font-size: 48px; margin-bottom: 12px;">📷</div>
+                    <div style="color: #6b7280;">Click to upload image</div>
+                    <input type="file" id="imageUpload" accept="image/*" style="display: none;">
+                </div>
+            </div>
+
+            <div style="display: flex; gap: 12px;">
+                <button id="submitBtn" class="btn btn-success">Submit Report</button>
+                <button id="cancelBtn" class="btn btn-secondary">Cancel</button>
+            </div>
+        </div>
+
+        <div class="reports-container">
+            <div class="reports-header">
+                <h2 id="reportsTitle">Recent Reports</h2>
+            </div>
+            <div id="reportsList"></div>
+        </div>
+    </main>
+
+    <div id="loginModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Admin Login</h2>
+                <button id="closeModal" class="close-btn">×</button>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Username</label>
+                <input type="text" id="username" class="form-input" placeholder="Enter username">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Password</label>
+                <input type="password" id="password" class="form-input" placeholder="Enter password">
+            </div>
+            
+            <button id="loginBtn" class="btn btn-success" style="width: 100%;">Login</button>
+            
+            <p style="text-align: center; margin-top: 16px; font-size: 13px; color: #6b7280;">
+                Demo: <strong>admin</strong> / <strong>admin123</strong>
+            </p>
+        </div>
+    </div>
+
+    <footer>
+        <div class="container">
+            <p class="footer-text">© 2025 Manhole Reporting System. Making cities safer.</p>
+        </div>
+    </footer>
+
+    <script>
+        let isAdmin = false;
+        let reports = [
+            {
+                id: 1,
+                location: 'swaraj symphony',
+                description: 'Manhole cover missing, dangerous for traffic',
+                severity: 'high',
+                status: 'pending',
+                date: '2025-10-28',
+                latitude: '19.0760',
+                longitude: '72.8777',
+                reporter: 'John Doe'
+            },
+            {
+                id: 2,
+                location: 'Park Road near Bus Stop',
+                description: 'Manhole cover damaged and loose',
+                severity: 'medium',
+                status: 'in-progress',
+                date: '2025-10-29',
+                latitude: '19.0896',
+                longitude: '72.8656',
+                reporter: 'Jane Smith'
+            },
+            {
+                id: 3,
+                location: 'City Center Plaza',
+                description: 'Manhole overflowing during rain',
+                severity: 'low',
+                status: 'resolved',
+                date: '2025-10-25',
+                latitude: '19.0825',
+                longitude: '72.8811',
+                reporter: 'Mike Johnson'
+            }
+        ];
+
+        // Event Listeners
+        document.getElementById('authBtn').addEventListener('click', toggleAuth);
+        document.getElementById('reportBtn').addEventListener('click', toggleReportForm);
+        document.getElementById('submitBtn').addEventListener('click', submitReport);
+        document.getElementById('cancelBtn').addEventListener('click', toggleReportForm);
+        document.getElementById('loginBtn').addEventListener('click', login);
+        document.getElementById('closeModal').addEventListener('click', closeLogin);
+        document.getElementById('fileUploadArea').addEventListener('click', () => {
+            document.getElementById('imageUpload').click();
+        });
+
+        function toggleAuth() {
+            if (isAdmin) {
+                logout();
+            } else {
+                document.getElementById('loginModal').classList.add('active');
+            }
+        }
+
+        function closeLogin() {
+            document.getElementById('loginModal').classList.remove('active');
+        }
+
+        function login() {
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value;
+
+            if (username === 'admin' && password === 'admin123') {
+                isAdmin = true;
+                document.getElementById('loginModal').classList.remove('active');
+                document.getElementById('authBtn').textContent = '🚪 Logout';
+                document.getElementById('statsSection').classList.remove('hidden');
+                document.getElementById('reportBtnSection').classList.add('hidden');
+                document.getElementById('reportsTitle').textContent = 'All Reports';
+                
+                document.getElementById('username').value = '';
+                document.getElementById('password').value = '';
+                
+                updateStats();
+                renderReports();
+                alert('✅ Login successful!');
+            } else {
+                alert('❌ Invalid credentials. Use: admin / admin123');
+            }
+        }
+
+        function logout() {
+            if (confirm('Logout?')) {
+                isAdmin = false;
+                document.getElementById('authBtn').textContent = '👤 Admin Login';
+                document.getElementById('statsSection').classList.add('hidden');
+                document.getElementById('reportBtnSection').classList.remove('hidden');
+                document.getElementById('reportForm').classList.add('hidden');
+                document.getElementById('reportsTitle').textContent = 'Recent Reports';
+                renderReports();
+            }
+        }
+
+        function toggleReportForm() {
+            const form = document.getElementById('reportForm');
+            form.classList.toggle('hidden');
+        }
+
+        function submitReport() {
+            const location = document.getElementById('location').value.trim();
+            const description = document.getElementById('description').value.trim();
+            const severity = document.getElementById('severity').value;
+            const latitude = document.getElementById('latitude').value.trim();
+            const longitude = document.getElementById('longitude').value.trim();
+
+            if (!location || !description) {
+                alert('⚠️ Please fill Location and Description');
+                return;
+            }
+
+            const newReport = {
+                id: reports.length + 1,
+                location,
+                description,
+                severity,
+                status: 'pending',
+                date: new Date().toISOString().split('T')[0],
+                latitude,
+                longitude,
+                reporter: 'Anonymous'
+            };
+
+            reports.unshift(newReport);
+            
+            document.getElementById('location').value = '';
+            document.getElementById('description').value = '';
+            document.getElementById('latitude').value = '';
+            document.getElementById('longitude').value = '';
+            document.getElementById('severity').value = 'medium';
+            
+            toggleReportForm();
+            renderReports();
+            updateStats();
+            alert('✅ Report submitted!');
+        }
+
+        function updateReportStatus(id, newStatus) {
+            const report = reports.find(r => r.id === id);
+            if (report) {
+                report.status = newStatus;
+                renderReports();
+                updateStats();
+            }
+        }
+
+        function deleteReport(id) {
+            if (confirm('Delete this report?')) {
+                reports = reports.filter(r => r.id !== id);
+                renderReports();
+                updateStats();
+            }
+        }
+
+        function updateStats() {
+            document.getElementById('totalReports').textContent = reports.length;
+            document.getElementById('pendingReports').textContent = reports.filter(r => r.status === 'pending').length;
+            document.getElementById('progressReports').textContent = reports.filter(r => r.status === 'in-progress').length;
+            document.getElementById('resolvedReports').textContent = reports.filter(r => r.status === 'resolved').length;
+        }
+
+        function renderReports() {
+            const container = document.getElementById('reportsList');
+            
+            if (reports.length === 0) {
+                container.innerHTML = '<div style="padding: 60px; text-align: center; color: #6b7280;">No reports available</div>';
+                return;
+            }
+
+            container.innerHTML = reports.map(report => `
+                <div class="report-item">
+                    <h3 class="report-title">${report.location}</h3>
+                    <div class="badges">
+                        <span class="badge badge-${report.severity}">${report.severity.toUpperCase()}</span>
+                        <span class="badge badge-${report.status === 'in-progress' ? 'progress' : report.status}">${report.status.replace('-', ' ').toUpperCase()}</span>
+                    </div>
+                    <p class="report-description">${report.description}</p>
+                    <div class="report-meta">
+                        <span>📍 ${report.latitude && report.longitude ? `${report.latitude}, ${report.longitude}` : 'No coordinates'}</span>
+                        <span>📅 ${report.date}</span>
+                        <span>👤 ${report.reporter}</span>
+                    </div>
+                    ${isAdmin ? `
+                        <div class="admin-controls">
+                            <select onchange="updateReportStatus(${report.id}, this.value)">
+                                <option value="pending" ${report.status === 'pending' ? 'selected' : ''}>Pending</option>
+                                <option value="in-progress" ${report.status === 'in-progress' ? 'selected' : ''}>In Progress</option>
+                                <option value="resolved" ${report.status === 'resolved' ? 'selected' : ''}>Resolved</option>
+                            </select>
+                            <button class="btn btn-danger" onclick="deleteReport(${report.id})">Delete</button>
+                        </div>
+                    ` : ''}
+                </div>
+            `).join('');
+        }
+
+        // Initialize
+        renderReports();
+        updateStats();
+
+        // Close modal on outside click
+        window.onclick = function(event) {
+            const modal = document.getElementById('loginModal');
+            if (event.target === modal) {
+                closeLogin();
+            }
+        }
+    </script>
+</body>
+</html>
